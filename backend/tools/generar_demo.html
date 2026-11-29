@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generar demo.json</title>
+<style>
+body{font:14px system-ui,sans-serif;margin:24px;max-width:760px;line-height:1.4}
+button{padding:8px 14px;font-size:14px;cursor:pointer}
+pre{background:#111;color:#9f9;padding:10px;max-height:340px;overflow:auto;white-space:pre-wrap}
+</style></head><body>
+<h1>Generar demo.json</h1>
+<p>Esta página consulta el backend real para varias ubicaciones (clima, suelo y registros de GBIF) y descarga un archivo
+<b>demo.json</b> con las respuestas. Ese archivo es el modo demo de la app publicada en itch.io. Tarda cerca de 2 minutos, porque SoilGrids solo permite unas 5 consultas por minuto.</p>
+<button id="go">Generar y descargar demo.json</button>
+<pre id="log">Listo para empezar.</pre>
+<script>
+const $ = id => document.getElementById(id);
+const log = t => { $('log').textContent += '\n' + t; };
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+
+// Ubicaciones del modo demo: distintos climas y la comparación A/B del enunciado (Jutiapa vs Córdoba)
+const LUGARES = [
+  { nombre: 'Porto-Vecchio, Córcega (Francia)', lat: 41.57, lon: 9.29, motivo: 'Mediterráneo: zona donde se registra Lilium candidum' },
+  { nombre: 'Atenas, Grecia', lat: 37.98, lon: 23.73, motivo: 'Mediterráneo oriental, zona de origen de la especie' },
+  { nombre: 'Córdoba, España', lat: 37.88, lon: -4.78, motivo: 'Ejemplo del enunciado para la comparación A/B' },
+  { nombre: 'Roma, Italia', lat: 41.90, lon: 12.50, motivo: 'Italia: zona con registros de la especie' },
+  { nombre: 'Jutiapa, Guatemala', lat: 14.29, lon: -89.89, motivo: 'Ejemplo del enunciado: clima tropical, sin registros de la especie' },
+  { nombre: 'Guadalajara, México', lat: 20.67, lon: -103.35, motivo: 'Lugar donde se desarrolló el proyecto' },
+  { nombre: 'El Cairo, Egipto', lat: 30.04, lon: 31.24, motivo: 'Clima árido: activa la regla de riego obligatorio' },
+  { nombre: 'Reikiavik, Islandia', lat: 64.15, lon: -21.94, motivo: 'Clima frío: contraste con las demás ubicaciones' }
+];
+
+async function get(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' -> HTTP ' + r.status);
+  return r.json();
+}
+
+$('go').onclick = async () => {
+  $('go').disabled = true;
+  $('log').textContent = 'Empezando...';
+  const demo = { generado: new Date().toISOString(), backend: location.origin, especie: 'Lilium candidum', especies: [], gbif: null, ubicaciones: [] };
+  try {
+    demo.especies = await get('api/especies');
+    log('Especie: OK');
+    demo.gbif = await get('api/geo/gbif?especie=' + encodeURIComponent('Lilium candidum'));
+    log('GBIF: OK (' + demo.gbif.puntos.length + ' puntos de ' + demo.gbif.total_gbif + ' registros)');
+    for (const l of LUGARES) {
+      log('Consultando ' + l.nombre + ' ...');
+      let a = null;
+      for (let i = 0; i < 3 && !(a && a.suelo); i++) {   // reintenta si falta el suelo (SoilGrids es inestable)
+        try {
+          const r = await get('api/geo/analisis?lat=' + l.lat + '&lon=' + l.lon);
+          if (!a || r.suelo) a = r;
+          if (!r.suelo && i < 2) { log('   sin datos de suelo, reintento...'); await pausa(15000); }
+        } catch (e) { log('   reintento: ' + e.message); await pausa(15000); }
+      }
+      if (a) { demo.ubicaciones.push({ nombre: l.nombre, motivo: l.motivo, ...a }); log('   idoneidad ' + a.idoneidad); }
+      else log('   FALLÓ: se omite esta ubicación');
+      await pausa(13000);   // SoilGrids permite unas 5 consultas por minuto (y Nominatim 1 por segundo)
+    }
+    const blob = new Blob([JSON.stringify(demo, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'demo.json'; a.click();
+    log('\nListo: se descargó demo.json con ' + demo.ubicaciones.length + ' ubicaciones.');
+  } catch (e) { log('Error: ' + e.message); }
+  $('go').disabled = false;
+};
+</script></body></html>
