@@ -29,6 +29,13 @@ async function activarDemo(motivo) {
   cargarGuardados();
 }
 
+// Si una consulta falla pero el servidor sigue vivo (p. ej. SoilGrids lento), se usa el demo SOLO para esa consulta
+// y el modo en vivo se mantiene. Si el servidor no responde a /health, se activa el modo demo completo.
+async function caer(e) {
+  if (!modo.demo && await backendVivo()) { console.warn('Consulta fallida, se usa el demo solo esta vez:', e.message); return 'puntual'; }
+  await activarDemo(e.message); return 'demo';
+}
+
 // ---------- ocurrencias GBIF ----------
 $('btn-gbif').onclick = async () => {
   $('estado').textContent = 'Cargando ocurrencias de GBIF…';
@@ -37,7 +44,7 @@ $('btn-gbif').onclick = async () => {
     const j = await api('/api/geo/gbif?especie=' + encodeURIComponent($('especie').value));
     pintarPuntos(j.puntos, j.total_gbif);
   } catch (e) {
-    if (!modo.demo) await activarDemo(e.message);
+    if (!modo.demo) await caer(e);
     demo ??= await cargarDemo();
     pintarPuntos(demo.gbif.puntos, demo.gbif.total, true);
   }
@@ -55,7 +62,7 @@ async function analizar(lat, lng) {
     if (modo.demo) throw new Error('demo');
     a = await api(`/api/geo/analisis?lat=${lat.toFixed(4)}&lon=${lng.toFixed(4)}`);
   } catch (e) {
-    if (!modo.demo) await activarDemo(e.message);
+    if (!modo.demo) await caer(e);
     demo ??= await cargarDemo();
     a = analisisDemo(demo, lat, lng);
   }
@@ -98,7 +105,8 @@ async function guardar(a, c, s) {
     if (modo.demo) throw new Error('demo');
     await api('/api/geo/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(reg) });
   } catch (e) {
-    if (!modo.demo) { await activarDemo(e.message); }
+    if (!modo.demo && await backendVivo()) { $('g-msg').textContent = ' No se pudo guardar (' + e.message + '). Intenta de nuevo.'; return; }
+    if (!modo.demo) await activarDemo(e.message);
     try { const l = JSON.parse(localStorage.getItem(LS) || '[]'); l.push(reg); localStorage.setItem(LS, JSON.stringify(l)); }
     catch { $('g-msg').textContent = ' No se pudo guardar'; return; }
   }

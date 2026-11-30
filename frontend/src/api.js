@@ -17,8 +17,10 @@ export async function fetchTimeout(url, opt = {}, ms = TIMEOUT_MS) {
 }
 
 /** Llama al backend. Lanza Error si hay timeout, error de red (CORS/mixed content) o HTTP != 2xx. */
-export async function api(ruta, opt = {}, ms = 15000) {
-  const r = await fetchTimeout(`${API_URL}${ruta}`, opt, ms);
+export async function api(ruta, opt = {}, ms = 50000) {   // el backend puede tardar en la 1a consulta (NASA + SoilGrids + GBIF)
+  let r;
+  try { r = await fetchTimeout(`${API_URL}${ruta}`, opt, ms); }
+  catch (e) { throw new Error(e.name === 'AbortError' ? 'el servidor tardó demasiado en responder' : e.message); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
   return j;
