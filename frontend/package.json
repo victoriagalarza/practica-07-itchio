@@ -1,0 +1,25 @@
+{
+  "name": "practica-07-itchio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Observatorio Global de Cultivos - build estático para itch.io",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "zip": "node scripts/empaquetar.mjs",
+    "demo": "node scripts/generar-demo.mjs",
+    "release": "vite build && node scripts/empaquetar.mjs",
+    "postinstall": "node scripts/copiar-textura.mjs"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.0",
+    "globe.gl": "^2.32.0",
+    "three": "^0.187.0",
+    "three-globe": "^2.31.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

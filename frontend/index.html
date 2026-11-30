@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observatorio Global de Cultivos</title>
+<link rel="stylesheet" href="./src/observatorio.css">
+</head><body>
+<div id="globe" aria-label="Globo terráqueo interactivo"></div>
+<aside>
+  <h1>🌍 Observatorio Global de Cultivos</h1>
+  <p class="m">Haz clic en el globo para saber si un lugar es bueno para cultivar azucenas (<i>Lilium candidum</i>).</p>
+  <label class="m" for="especie">Especie (nombre científico, GBIF)</label>
+  <input type="text" id="especie" value="Lilium candidum">
+  <button id="btn-gbif">Ver ocurrencias</button>
+  <label class="ab"><input type="checkbox" id="ab"> Comparar A/B (clic en 2 lugares)</label>
+  <div id="estado" class="m" role="status">Haz clic en cualquier punto del globo.</div>
+  <div id="panel"></div>
+  <h2>Ranking de idoneidad (esta sesión)</h2><ol id="rank"></ol>
+  <h2 id="t-db">Guardados (top 10)</h2><ol id="rank-db"></ol>
+  <div class="pie">
+    <button id="btn-creditos">ℹ️ Créditos y fuentes</button>
+    <button id="btn-fs" hidden>⛶ Pantalla completa</button>
+  </div>
+</aside>
+
+<div id="modal" class="modal" hidden>
+  <div class="caja" role="dialog" aria-modal="true" aria-labelledby="m-t">
+    <button class="x" id="m-x" aria-label="Cerrar">&times;</button>
+    <h2 id="m-t">Créditos</h2>
+    <p><b>Observatorio Global de Cultivos</b> — proyecto final realizado como trabajo de clase de
+    <i>Bioinformática y Biología Computacional Avanzados</i>, CUCEI, Universidad de Guadalajara.</p>
+    <p><b>Profesor:</b> José Luis David Bonilla Carranza</p>
+    <p><b>Desarrollo:</b> Victoria Angélica Galarza Pérez · Fernando José Alexander Cruz Castro</p>
+    <h3>Herramientas</h3>
+    <p>Three.js · globe.gl · Chart.js · Vite · FlightPHP · PHP 8 · MySQL · HTML5/CSS/JavaScript</p>
+    <h3>Fuentes de datos</h3>
+    <ul>
+      <li><b>NASA POWER</b> — clima (temperatura, lluvia, radiación). Datos abiertos de la NASA.</li>
+      <li><b>Open-Meteo</b> — clima de respaldo. Licencia CC BY 4.0.</li>
+      <li><b>SoilGrids (ISRIC)</b> — propiedades del suelo. Licencia CC BY 4.0.</li>
+      <li><b>GBIF</b> — registros de ocurrencia de especies (cada registro con su propia licencia CC0 / CC BY).</li>
+      <li><b>OpenStreetMap / Nominatim</b> — nombres de lugares. © colaboradores de OpenStreetMap (ODbL).</li>
+    </ul>
+    <p class="m">El índice de idoneidad es una herramienta educativa de primera selección; sus pesos son criterios propios y no sustituyen pruebas de campo.</p>
+  </div>
+</div>
+<script type="module" src="./src/observatorio.js"></script>
+</body></html>

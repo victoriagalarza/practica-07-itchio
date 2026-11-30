@@ -1,0 +1,10 @@
+[
+ {"nombre":"Guadalajara, México","lat":20.67,"lon":-103.35},
+ {"nombre":"Jutiapa, Guatemala","lat":14.29,"lon":-89.89},
+ {"nombre":"Córdoba, España","lat":37.88,"lon":-4.78},
+ {"nombre":"Atenas, Grecia","lat":37.98,"lon":23.73},
+ {"nombre":"Lyon, Francia","lat":45.76,"lon":4.84},
+ {"nombre":"Marrakech, Marruecos","lat":31.63,"lon":-8.0},
+ {"nombre":"Bogotá, Colombia","lat":4.71,"lon":-74.07},
+ {"nombre":"Manaos, Brasil","lat":-3.12,"lon":-60.02}
+]
